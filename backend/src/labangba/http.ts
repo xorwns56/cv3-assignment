@@ -8,15 +8,30 @@ export class LabangbaError extends Error {
   }
 }
 
+export interface LabangbaResult<TResponse> {
+  data: TResponse;
+  /** 응답의 Set-Cookie 원문. 로그인 시 세션 쿠키를 꺼내는 데만 쓴다. */
+  setCookie: string[];
+}
+
 /**
  * 라방바 API는 전부 POST + JSON 이다. 호출 방식을 여기 한 곳으로 모은다.
+ *
+ * @param cookie 로그인해서 받아둔 세션 쿠키. 없으면 비로그인으로 요청한다.
  */
-export async function postJson<TResponse>(path: string, body: unknown): Promise<TResponse> {
+export async function postJson<TResponse>(
+  path: string,
+  body: unknown,
+  cookie?: string | null,
+): Promise<LabangbaResult<TResponse>> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (cookie) headers['Cookie'] = cookie;
+
   let response: Response;
   try {
     response = await fetch(`${BASE_URL}${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(body),
     });
   } catch (cause) {
@@ -28,7 +43,7 @@ export async function postJson<TResponse>(path: string, body: unknown): Promise<
   }
 
   try {
-    return (await response.json()) as TResponse;
+    return { data: (await response.json()) as TResponse, setCookie: response.headers.getSetCookie() };
   } catch (cause) {
     throw new LabangbaError(`라방바 API 응답을 JSON으로 읽지 못했습니다: ${path}`, { cause });
   }

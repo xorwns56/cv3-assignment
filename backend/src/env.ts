@@ -10,7 +10,7 @@ dotenv.config({ path: resolve(repoRoot, '.env'), quiet: true });
 
 export const PORT = Number(process.env.PORT ?? 4000);
 
-interface Credentials {
+export interface Credentials {
   email: string;
   password: string;
 }
