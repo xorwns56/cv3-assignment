@@ -1,0 +1,11 @@
+node_modules/
+dist/
+
+.env
+.env.*
+!.env.example
+
+.vscode/
+.DS_Store
+
+# logs/ 는 제출물이다. 절대 무시하지 않는다 (CON-010)
