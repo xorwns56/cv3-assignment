@@ -1,12 +1,17 @@
 import { credentials, type Credentials } from '../env';
-import { postJson } from './http';
+import { postJson, type LabangbaResult } from './http';
 
 /** 로그인 응답. 성공/실패는 result 값으로 판단한다 (references/로그인API명세.md:31) */
 interface SignInResponse {
   result?: number;
+  /** `result: 5`일 때만 온다. 이미 열려 있는 세션 목록 */
+  old_sess?: { sess_id: string }[];
 }
 
 const SIGN_IN_SUCCESS = 1;
+
+/** 이미 열린 세션이 있어 거부됐다 (references/로그인API명세.md 추가 확인) */
+const SIGN_IN_DUPLICATE_SESSION = 5;
 
 /**
  * 세션 쿠키는 이 변수에만 산다. 파일이나 DB에 쓰지 않고, 프론트로도 내려보내지 않는다.
@@ -45,47 +50,51 @@ export async function ensureSession(): Promise<string | null> {
 }
 
 /**
- * 쥐고 있던 세션을 서비스에 반납한다. 서버를 종료할 때 부른다.
+ * 로그인해서 세션 쿠키를 받는다.
  *
- * 이 서비스는 동시 세션을 하나만 허용하고 늦게 로그인하는 쪽을 거부한다 (OBS-003).
- * 반납하지 않고 끄면 세션이 서비스에 남아 다음 로그인이 막힌다.
+ * 이미 열린 세션이 있으면 서비스가 새 로그인을 거부한다 (OBS-003). 그때는 응답이 알려준
+ * `old_sess`의 `sess_id`를 실어 **한 번만** 다시 부른다. 기존 세션이 끊기고 새로 로그인된다.
  */
-export async function signOut(): Promise<void> {
-  if (sessionCookie === null) return;
-
-  const cookie = sessionCookie;
-  resetSession();
-
-  try {
-    await postJson('/api/user/sign_out', {}, cookie);
-    console.log('[backend] 세션을 반납했습니다');
-  } catch (error) {
-    console.warn('[backend] 세션 반납에 실패했습니다', error);
-  }
-}
-
 async function signIn(account: Credentials): Promise<string | null> {
   try {
-    const { data, setCookie } = await postJson<SignInResponse>('/api/user/sign_in', account);
+    const first = await postJson<SignInResponse>('/api/user/sign_in', account);
+    if (first.data.result !== SIGN_IN_DUPLICATE_SESSION) return acceptSignIn(first);
 
-    if (data.result !== SIGN_IN_SUCCESS) {
-      console.warn('[backend] 로그인 실패 — 비로그인으로 조회합니다 (result=%s)', data.result);
+    const sessionToClose = first.data.old_sess?.[0]?.sess_id;
+    if (sessionToClose === undefined) {
+      console.warn('[backend] 로그인이 거부됐고 끊을 세션도 알 수 없습니다 — 비로그인으로 조회합니다');
       return null;
     }
 
-    const cookie = toCookieHeader(setCookie);
-    if (cookie === null) {
-      console.warn('[backend] 로그인은 성공했으나 세션 쿠키가 없습니다 — 비로그인으로 조회합니다');
-      return null;
-    }
-
-    sessionCookie = cookie;
-    console.log('[backend] 로그인 성공 — 마스킹 해제된 값으로 조회합니다');
-    return sessionCookie;
+    console.warn('[backend] 이미 열린 세션이 있습니다 — 끊고 다시 로그인합니다');
+    return acceptSignIn(
+      await postJson<SignInResponse>('/api/user/sign_in', { ...account, sess_id: sessionToClose }),
+    );
   } catch (error) {
     console.warn('[backend] 로그인 요청이 실패했습니다 — 비로그인으로 조회합니다', error);
     return null;
   }
+}
+
+/**
+ * 로그인 응답에서 세션 쿠키를 꺼내 보관한다. 실패는 전부 `null`이다 —
+ * 로그인 실패로 화면 전체를 실패시키지 않는다 (REQ-008).
+ */
+function acceptSignIn({ data, setCookie }: LabangbaResult<SignInResponse>): string | null {
+  if (data.result !== SIGN_IN_SUCCESS) {
+    console.warn('[backend] 로그인 실패 — 비로그인으로 조회합니다 (result=%s)', data.result);
+    return null;
+  }
+
+  const cookie = toCookieHeader(setCookie);
+  if (cookie === null) {
+    console.warn('[backend] 로그인은 성공했으나 세션 쿠키가 없습니다 — 비로그인으로 조회합니다');
+    return null;
+  }
+
+  sessionCookie = cookie;
+  console.log('[backend] 로그인 성공 — 마스킹 해제된 값으로 조회합니다');
+  return sessionCookie;
 }
 
 /**

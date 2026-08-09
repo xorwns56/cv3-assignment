@@ -1,8 +1,7 @@
 import { createApp } from './app';
 import { PORT, credentials } from './env';
-import { signOut } from './labangba/session';
 
-const server = createApp().listen(PORT, () => {
+createApp().listen(PORT, () => {
   console.log(`[backend] http://localhost:${PORT}`);
   console.log(
     credentials
@@ -11,22 +10,5 @@ const server = createApp().listen(PORT, () => {
   );
 });
 
-/**
- * 끄기 전에 세션을 반납한다.
- *
- * 라방바는 한 계정에 세션을 하나만 허용하고, 이미 세션이 있으면 새 로그인을 거부한다.
- * 반납하지 않고 끄면 다음에 켤 때 로그인하지 못한다 (docs/architecture.md 세션 처리).
- */
-let shuttingDown = false;
-
-async function shutdown(): Promise<void> {
-  if (shuttingDown) return;
-  shuttingDown = true;
-
-  server.close();
-  await signOut();
-  process.exit(0);
-}
-
-process.on('SIGINT', () => void shutdown());
-process.on('SIGTERM', () => void shutdown());
+// 끄기 전에 세션을 반납하지 않는다. 강제 종료·크래시에서는 어차피 실행되지 않아 믿을 수 없고,
+// 세션이 남아 잠기더라도 다음 로그인이 sess_id로 스스로 푼다 (docs/architecture.md 세션 처리).
