@@ -8,7 +8,7 @@ export default function App() {
   return (
     <main>
       <h1>라방바 데이터랩 방송 리스트</h1>
-      <BroadcastTable rows={data?.rows ?? []} />
+      <BroadcastTable rows={data?.rows ?? []} masked={data?.masked ?? false} />
     </main>
   );
 }
