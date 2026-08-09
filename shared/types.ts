@@ -22,7 +22,14 @@ export interface BroadcastRow {
   title: string;
   /** 최상위 분류명. 알 수 없으면 null */
   category: string | null;
-  /** 방송 시작 시각 (ISO 8601) */
+  /**
+   * 방송 시작 시각. 외부 API가 주는 `YYMMDDHHmm` 문자열 그대로다.
+   * 예: `"2608100602"` = 2026년 8월 10일 06시 02분 (한국 시간)
+   *
+   * Date로 바꾸지 않고 문자열로 넘긴다. Date로 바꾸면 서버나 브라우저의
+   * 시간대 설정에 따라 시각이 몇 시간씩 밀려서, 실제 서비스 화면과 다른
+   * 시각이 표시될 수 있다. 자리를 끊어 읽는 일은 `lib/format.ts`가 한다.
+   */
   startedAt: string | null;
   /** 라이브는 조회수, 홈쇼핑은 시청률. 홈쇼핑은 API가 주지 않아 항상 null */
   viewership: number | null;
