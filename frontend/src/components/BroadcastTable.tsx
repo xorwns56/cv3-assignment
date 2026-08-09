@@ -35,7 +35,8 @@ export function BroadcastTable({ rows, masked }: Props) {
         {rows.map((row) => (
           <tr key={row.id}>
             <td>{row.title}</td>
-            <td>{row.category ?? ''}</td>
+            {/* 분류는 마스킹 대상이 아니다. 알 수 없으면 미제공과 같은 `-` (REQ-012) */}
+            <td>{row.category ?? '-'}</td>
             <td>{formatDateTime(row.startedAt) ?? ''}</td>
             <td>{metric(formatCount(row.viewership))}</td>
             <td>{metric(formatCount(row.salesCount))}</td>

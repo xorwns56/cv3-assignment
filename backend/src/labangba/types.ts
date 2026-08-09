@@ -16,6 +16,20 @@ export interface LiveBroadcast {
   product_cnt: number | null;
 }
 
+/** 분류 하나. `cats`의 값 (references/상품분류API명세.md:15) */
+export interface Category {
+  /** 상위 분류 ID. `null`이면 최상위 분류 */
+  pid: number | null;
+  name: string;
+}
+
+/** 분류 ID를 key로 갖는다 (references/상품분류API명세.md:13) */
+export type CategoryMap = Record<string, Category>;
+
+export interface GnbResponse {
+  cats?: CategoryMap;
+}
+
 export interface AssignmentListResponse<TItem> {
   list: TItem[];
   /** 비로그인·세션 만료 시 true. 이때 지표 필드는 null로 내려온다 */

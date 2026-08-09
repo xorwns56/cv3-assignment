@@ -1,4 +1,5 @@
 import type { BroadcastListResponse, BroadcastRow, BroadcastType } from '@shared/types';
+import { loadTopLevelCategoryNames, type TopLevelCategoryName } from './categories';
 import { postJson } from './http';
 import { ensureSession, resetSession } from './session';
 import type { AssignmentListResponse, LiveBroadcast } from './types';
@@ -21,28 +22,28 @@ export async function fetchBroadcasts(type: BroadcastType): Promise<BroadcastLis
 
 async function requestList(type: BroadcastType) {
   const cookie = await ensureSession();
-  const { data } = await postJson<AssignmentListResponse<LiveBroadcast>>(
-    '/api/assignment/list',
-    { type },
-    cookie,
-  );
+
+  // 목록과 분류는 서로를 기다릴 이유가 없다. 분류 조회는 실패해도 예외를 던지지 않는다.
+  const [{ data }, topLevelCategoryName] = await Promise.all([
+    postJson<AssignmentListResponse<LiveBroadcast>>('/api/assignment/list', { type }, cookie),
+    loadTopLevelCategoryNames(),
+  ]);
 
   const masked = data.mask === true;
   const response: BroadcastListResponse = {
     type,
     masked,
-    rows: data.list.slice(0, MAX_ROWS).map(toRow),
+    rows: data.list.slice(0, MAX_ROWS).map((item) => toRow(item, topLevelCategoryName)),
   };
 
   return { response, masked, usedCookie: cookie !== null };
 }
 
-function toRow(item: LiveBroadcast): BroadcastRow {
+function toRow(item: LiveBroadcast, topLevelCategoryName: TopLevelCategoryName): BroadcastRow {
   return {
     id: item.objectID,
     title: item.title ?? '',
-    // 분류명 변환은 TASK-004에서. 지금은 cid를 그대로 보여준다.
-    category: item.cid === null ? null : String(item.cid),
+    category: topLevelCategoryName(item.cid),
     startedAt: item.datetime_start,
     viewership: item.visit_cnt,
     salesCount: item.sales_cnt,
