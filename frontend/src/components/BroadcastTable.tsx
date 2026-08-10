@@ -60,11 +60,11 @@ export function BroadcastTable({ type, rows, masked }: Props) {
             <td>{row.title}</td>
             {/* 분류는 마스킹 대상이 아니다. 알 수 없으면 미제공과 같은 `-` (REQ-012) */}
             <td>{row.category ?? '-'}</td>
-            <td>{formatDateTime(row.startedAt) ?? ''}</td>
+            <td>{formatDateTime(row.startedAt) ?? '-'}</td>
             <td>{viewership(row)}</td>
             <td>{metric(formatCount(row.salesCount))}</td>
             <td>{metric(formatAmount(row.salesAmount))}</td>
-            <td>{formatCount(row.productCount) ?? ''}</td>
+            <td>{formatCount(row.productCount) ?? '-'}</td>
           </tr>
         ))}
       </tbody>
