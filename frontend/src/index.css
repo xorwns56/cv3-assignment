@@ -58,6 +58,13 @@ th {
   white-space: nowrap;
 }
 
+/* 행이 없는 상태의 안내. 헤더는 그대로 두고 이 자리만 바뀐다 */
+td.notice {
+  text-align: center;
+  color: #6b6b6b;
+  padding: 32px 10px;
+}
+
 /* 지표는 자릿수를 비교하며 읽는다 */
 td:nth-child(n + 4) {
   text-align: right;
