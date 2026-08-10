@@ -18,6 +18,27 @@ h1 {
   margin: 0 0 16px;
 }
 
+.type-toggle {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.type-toggle button {
+  font: inherit;
+  padding: 6px 14px;
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.type-toggle button[aria-pressed='true'] {
+  border-color: #1a1a1a;
+  background: #1a1a1a;
+  color: #fff;
+}
+
 table {
   border-collapse: collapse;
   width: 100%;

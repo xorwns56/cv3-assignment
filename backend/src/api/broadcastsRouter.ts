@@ -2,8 +2,7 @@ import { Router } from 'express';
 import type { ApiErrorResponse, BroadcastType } from '@shared/types';
 import { fetchBroadcasts } from '../labangba/broadcasts';
 
-/** 홈쇼핑(`hs`)은 TASK-005에서 추가한다. */
-const SUPPORTED_TYPES: BroadcastType[] = ['lb'];
+const SUPPORTED_TYPES: BroadcastType[] = ['lb', 'hs'];
 
 function parseType(value: unknown): BroadcastType | null {
   return SUPPORTED_TYPES.find((type) => type === value) ?? null;

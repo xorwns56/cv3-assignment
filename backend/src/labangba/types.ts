@@ -16,6 +16,23 @@ export interface LiveBroadcast {
   product_cnt: number | null;
 }
 
+/**
+ * 홈쇼핑 항목. 라이브 방송과 필드명도 형태도 다르다 (OBS-005).
+ * - 분류는 `cats` 조회 없이 항목이 직접 들고 있다
+ * - 방송시간이 12자리다. 라이브는 10자리
+ * - 시청률은 없다. 비로그인이면 `visit_cnt: null`, 로그인이면 **필드 자체가 없다**
+ */
+export interface HomeShoppingBroadcast {
+  hsshow_id: string;
+  /** `YYYYMMDDHHmm` (한국 시간 벽시계) */
+  hsshow_datetime_start: string | null;
+  hsshow_title: string | null;
+  cat: { cat_name: string | null } | null;
+  sales_cnt: number | null;
+  sales_amt: number | null;
+  item_cnt: number | null;
+}
+
 /** 분류 하나. `cats`의 값 (references/상품분류API명세.md:15) */
 export interface Category {
   /** 상위 분류 ID. `null`이면 최상위 분류 */
