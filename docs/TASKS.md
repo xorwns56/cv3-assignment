@@ -20,8 +20,8 @@
 | TASK-006 | 테이블 네 상태 처리 | DONE | REQ-010 |
 | TASK-007 | 로그인 세션으로 마스킹 해제 | DONE | REQ-007 · REQ-008 |
 | TASK-008 | 1분 주기 자동 갱신 | DONE | REQ-011 |
-| TASK-009 | README와 AGENT_USAGE 작성 | TODO | CON-009 · CON-011 |
-| TASK-011 | 잠긴 세션을 `sess_id` 재로그인으로 푼다 | TODO | REQ-007 · REQ-008 |
+| TASK-009 | README와 AGENT_USAGE 작성 | DONE | CON-009 · CON-011 |
+| TASK-011 | 잠긴 세션을 `sess_id` 재로그인으로 푼다 | DONE | REQ-007 · REQ-008 |
 
 > TASK-010은 폐기했다 — 전제(기존 세션을 끊을 방법이 없다)가 틀렸다. 번호는 재사용하지 않는다.
 
@@ -243,7 +243,7 @@
 
 ## TASK-009. README와 AGENT_USAGE 작성
 
-- **상태**: TODO
+- **상태**: DONE
 - **관련**: CON-009 · CON-011
 - **범위**: `README.md` 실행 방법, `AGENT_USAGE.md` 템플릿 채우기
 
@@ -253,6 +253,13 @@
 2. `node_modules`를 지우고 README대로만 따라 해서 화면이 뜬다
 3. `.env` 설정 방법과, 계정이 없을 때 화면이 어떻게 보이는지가 적혀 있다
 4. `AGENT_USAGE.md`의 네 항목이 사실대로 채워져 있다
+
+> **메모** — 전부 확인함.
+> - 2는 실제로 해봤다 — `node_modules`(루트·워크스페이스) 전부 지우고 `npm install` → `npm run dev`.
+>   5173에서 화면이 뜨고 프록시로 10건이 조회됐다
+> - README는 **작업 환경 · 실행 · 계정 설정** 셋만 둔다. 타입 검사·구조 설명은 뺐다 (사용자 지시)
+> - **`AGENT_USAGE.md`는 사용자가 직접 작성했다.** 에이전트 사용에 대한 본인 진술이므로
+>   에이전트가 대신 쓰지 않는다
 
 ---
 
